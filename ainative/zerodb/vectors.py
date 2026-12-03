@@ -111,7 +111,12 @@ class VectorsClient:
             data["filter"] = filter
 
         response = self.client.post(f"{self.base_path}/{project_id}/database/vectors/search", data=data)
-        return response.get("results", [])
+        # The endpoint returns VectorSearchResult: {"vectors": [...],
+        # "total_count": N, "search_time_ms": F}. There is no "results" key,
+        # so reading one returned [] on every call — silently, with no error.
+        # The "results" fallback is kept only so a caller pointed at a
+        # different search surface still works. Refs #6
+        return response.get("vectors") or response.get("results") or []
     
     def get(
         self,

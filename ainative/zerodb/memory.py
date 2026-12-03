@@ -229,7 +229,11 @@ class MemoryClient:
             data["user_id"] = user_id
 
         response = self.client.post(f"{self.base_path}/{project_id}/database/memory/search", data=data)
-        return response.get("results", [])
+        # The endpoint returns MemorySearchResult: {"memories": [...],
+        # "total_count": N, "search_time_ms": F}. Note the key differs from the
+        # vector endpoint's "vectors" — they are not interchangeable. Reading
+        # "results" returned [] on every call, silently. Refs #6
+        return response.get("memories") or response.get("results") or []
     
     def bulk_create(
         self,
